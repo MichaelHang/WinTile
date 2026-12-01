@@ -20,9 +20,13 @@ overview.md
 .vscode/*
 !.vscode/extensions.json
 .idea
+.zcode/*
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+
+# Android build tools (local)
+.tools
