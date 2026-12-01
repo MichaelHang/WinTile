@@ -20,6 +20,12 @@ const DrawScreen = lazy(() =>
 const StatsScreen = lazy(() =>
   import('./components/Screens/StatsScreen').then((m) => ({ default: m.StatsScreen }))
 );
+const LobbyScreen = lazy(() =>
+  import('./components/Screens/LobbyScreen').then((m) => ({ default: m.LobbyScreen }))
+);
+const MultiplayerGameScreen = lazy(() =>
+  import('./components/Screens/MultiplayerGameScreen').then((m) => ({ default: m.MultiplayerGameScreen }))
+);
 
 function App() {
   // Drive the game state machine (side-effect hook, no return value)
@@ -39,6 +45,8 @@ function App() {
   const nextRound = useGameStore((s) => s.nextRound);
   
   const [showStats, setShowStats] = useState(false);
+  const [showLobby, setShowLobby] = useState(false);
+  const [showMultiplayerGame, setShowMultiplayerGame] = useState(false);
   
   // New game with confirmation
   const handleNewGame = useCallback(() => {
@@ -47,11 +55,43 @@ function App() {
     }
   }, [newGame]);
 
+  // Handle multiplayer game start
+  const handleMultiplayerStart = useCallback((_players: { id: string; name: string; seatIndex: number; isHuman: boolean }[]) => {
+    setShowLobby(false);
+    setShowMultiplayerGame(true);
+  }, []);
+
   // Show stats screen
   if (showStats) {
     return (
       <Suspense fallback={null}>
         <StatsScreen onBack={() => setShowStats(false)} />
+      </Suspense>
+    );
+  }
+
+  // Show lobby screen
+  if (showLobby) {
+    return (
+      <Suspense fallback={null}>
+        <LobbyScreen 
+          onBack={() => setShowLobby(false)} 
+          onStartGame={handleMultiplayerStart}
+        />
+      </Suspense>
+    );
+  }
+
+  // Show multiplayer game screen
+  if (showMultiplayerGame) {
+    return (
+      <Suspense fallback={null}>
+        <MultiplayerGameScreen 
+          onBack={() => {
+            setShowMultiplayerGame(false);
+            // 返回主菜单
+          }} 
+        />
       </Suspense>
     );
   }
@@ -65,6 +105,7 @@ function App() {
           onContinue={continueGame}
           hasSavedGame={hasSavedGame}
           onShowStats={() => setShowStats(true)}
+          onMultiplayer={() => setShowLobby(true)}
         />
       </Suspense>
     );

@@ -37,28 +37,21 @@ export function checkWin(
   // If fortune tile type is null (before round start), use 白板
   const fortuneType = fortuneTileType || { honor: 'bai' as const };
 
-  // Try standard form: check if hand + melds = 4 melds + 1 pair
+  // Try both standard and seven-pairs form.
+  // When both are possible, prefer seven-pairs with 爆头 (七客) over standard 爆头.
   const standardResult = checkStandardForm(
-    hand,
-    melds,
-    remainingMeldsNeeded,
-    fortuneType,
-    options,
-    _lastTile
+    hand, melds, remainingMeldsNeeded, fortuneType, options, _lastTile
   );
 
-  if (standardResult) return standardResult;
-
-  // Try seven pairs form (only if no existing melds)
+  let sevenPairsResult: WinResult | null = null;
   if (existingMeldCount === 0 && hand.length === 14) {
-    const sevenPairsResult = checkSevenPairsForm(
-      hand,
-      fortuneCount,
-      fortuneType,
-      options
-    );
-    if (sevenPairsResult) return sevenPairsResult;
+    sevenPairsResult = checkSevenPairsForm(hand, fortuneCount, fortuneType, options);
   }
+
+  // Prefer seven-pairs 爆头 (七客) — higher multiplier than standard 爆头
+  if (sevenPairsResult?.isBaoTou) return sevenPairsResult;
+  if (standardResult) return standardResult;
+  if (sevenPairsResult) return sevenPairsResult;
 
   return null;
 }
@@ -536,6 +529,23 @@ function checkSevenPairsForm(
   if (pairsFound >= 7) {
     const isPure = actualFortuneCount === 0;
 
+    // 爆头 for seven pairs: can the hand form 7 pairs WITHOUT fortune?
+    // If not, the fortune is essential → 爆头.
+    let isBaoTou = false;
+    if (actualFortuneCount > 0) {
+      const noFortuneCounts = handToCounts(hand);
+      noFortuneCounts[fortuneCode] = 0;
+      let pairsNoFortune = 0;
+      let fourOfAKindNoFortune = 0;
+      for (let code = 0; code < TOTAL_TILE_TYPES; code++) {
+        if (code === fortuneCode) continue;
+        pairsNoFortune += Math.floor(noFortuneCounts[code] / 2);
+        if (noFortuneCounts[code] >= 4) fourOfAKindNoFortune++;
+      }
+      // Cannot form 7 pairs without fortune → fortune was essential → 爆头
+      isBaoTou = pairsNoFortune < 7;
+    }
+
     const colorPatterns = detectColorPatterns(hand, [], fortuneType);
     return buildWinResult(
       hand,
@@ -543,7 +553,7 @@ function checkSevenPairsForm(
       'sevenPairs',
       options,
       fortuneType,
-      false, // isBaoTou
+      isBaoTou,
       false, // isCaiPiao
       0,
       false, // isGangKai

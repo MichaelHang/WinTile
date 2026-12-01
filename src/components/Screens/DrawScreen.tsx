@@ -4,9 +4,10 @@ interface DrawScreenProps {
   gameState: GameState;
   onNextRound: () => void;
   onNewGame: () => void;
+  isReady?: boolean;
 }
 
-export function DrawScreen({ gameState, onNextRound, onNewGame }: DrawScreenProps) {
+export function DrawScreen({ gameState, onNextRound, onNewGame, isReady }: DrawScreenProps) {
   return (
     <div
       className="h-screen w-screen flex flex-col items-center justify-center overflow-hidden"
@@ -61,23 +62,25 @@ export function DrawScreen({ gameState, onNextRound, onNewGame }: DrawScreenProp
         </div>
 
         <button
-          onClick={onNextRound}
+          onClick={() => { if (!isReady) onNextRound(); }}
+          disabled={isReady}
           style={{
             padding: '14px 56px',
             fontSize: '22px',
             fontWeight: 700,
             borderRadius: '10px',
             letterSpacing: '0.3em',
-            background:
-              'linear-gradient(135deg, #c9a94e 0%, #e8d48b 50%, #c9a94e 100%)',
-            color: '#0a1628',
-            boxShadow: '0 4px 24px rgba(201,169,78,0.4)',
-            border: 'none',
-            cursor: 'pointer',
+            background: isReady
+              ? 'rgba(255,255,255,0.1)'
+              : 'linear-gradient(135deg, #c9a94e 0%, #e8d48b 50%, #c9a94e 100%)',
+            color: isReady ? 'rgba(255,255,255,0.3)' : '#0a1628',
+            boxShadow: isReady ? 'none' : '0 4px 24px rgba(201,169,78,0.4)',
+            border: isReady ? '1px solid rgba(255,255,255,0.15)' : 'none',
+            cursor: isReady ? 'not-allowed' : 'pointer',
             fontFamily: "'Noto Serif SC', serif",
           }}
         >
-          下一局
+          {isReady ? '已准备' : '下一局'}
         </button>
         <button
           onClick={onNewGame}

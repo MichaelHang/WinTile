@@ -4,12 +4,14 @@ import { createTile } from '../../engine/tile';
 import { useSettingsStore } from '../../store/settingsStore';
 import type { GameSettings } from '../../engine/types';
 import { playClick } from '../../audio/soundManager';
+import { config } from '../../config';
 
 interface StartScreenProps {
   onStart: (settings: Partial<GameSettings>) => void;
   onContinue?: () => void;
   hasSavedGame?: boolean;
   onShowStats?: () => void;
+  onMultiplayer?: () => void;
 }
 
 const DIFFICULTY_OPTIONS: { value: 'easy' | 'medium' | 'hard'; label: string; desc: string }[] = [
@@ -24,7 +26,7 @@ const ANIM_OPTIONS: { value: 'slow' | 'normal' | 'fast'; label: string }[] = [
   { value: 'fast', label: '快' },
 ];
 
-export function StartScreen({ onStart, onContinue, hasSavedGame, onShowStats }: StartScreenProps) {
+export function StartScreen({ onStart, onContinue, hasSavedGame, onShowStats, onMultiplayer }: StartScreenProps) {
   const { settings, update } = useSettingsStore();
   const [showSettings, setShowSettings] = useState(false);
 
@@ -62,6 +64,7 @@ export function StartScreen({ onStart, onContinue, hasSavedGame, onShowStats }: 
 
   const handleToggleSettings = () => { playClick(); setShowSettings((v) => !v); };
   const handleShowStats = () => { playClick(); onShowStats?.(); };
+  const handleMultiplayer = () => { playClick(); onMultiplayer?.(); };
 
   return (
     <div
@@ -310,20 +313,19 @@ export function StartScreen({ onStart, onContinue, hasSavedGame, onShowStats }: 
         )}
 
         {/* Buttons */}
-        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-          {/* Continue button - only show if there's a saved game */}
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+          {/* Continue button */}
           {hasSavedGame && onContinue && (
             <button
               onClick={handleContinue}
               style={{
-                padding: '14px 48px',
-                minWidth: '200px',
-                fontSize: '20px',
+                padding: '14px 32px',
+                minWidth: '160px',
+                fontSize: '18px',
                 fontWeight: 700,
                 borderRadius: '10px',
-                letterSpacing: '0.3em',
-                background:
-                  'linear-gradient(135deg, #c9a94e 0%, #e8d48b 50%, #c9a94e 100%)',
+                letterSpacing: '0.2em',
+                background: 'linear-gradient(135deg, #c9a94e 0%, #e8d48b 50%, #c9a94e 100%)',
                 color: '#0a1628',
                 boxShadow: '0 4px 24px rgba(201,169,78,0.4)',
                 border: 'none',
@@ -335,18 +337,17 @@ export function StartScreen({ onStart, onContinue, hasSavedGame, onShowStats }: 
             </button>
           )}
           
-          {/* New game button */}
+          {/* Single game button */}
           <button
             onClick={handleStart}
             style={{
-              padding: '14px 48px',
-              minWidth: '200px',
-              fontSize: '20px',
+              padding: '14px 32px',
+              minWidth: '160px',
+              fontSize: '18px',
               fontWeight: 700,
               borderRadius: '10px',
-              letterSpacing: '0.3em',
-              background:
-                'linear-gradient(135deg, #c9a94e 0%, #e8d48b 50%, #c9a94e 100%)',
+              letterSpacing: '0.2em',
+              background: 'linear-gradient(135deg, #c9a94e 0%, #e8d48b 50%, #c9a94e 100%)',
               color: '#0a1628',
               boxShadow: '0 4px 24px rgba(201,169,78,0.4)',
               border: 'none',
@@ -354,8 +355,30 @@ export function StartScreen({ onStart, onContinue, hasSavedGame, onShowStats }: 
               fontFamily: "'Noto Serif SC', serif",
             }}
           >
-            {hasSavedGame ? '新游戏' : '开始游戏'}
+            {hasSavedGame ? '新游戏' : '单人游戏'}
           </button>
+
+          {/* Multiplayer button - only show if enabled */}
+          {config.MULTIPLAYER_ENABLED && onMultiplayer && (
+            <button
+              onClick={handleMultiplayer}
+              style={{
+                padding: '14px 32px',
+                minWidth: '160px',
+                fontSize: '18px',
+                fontWeight: 700,
+                borderRadius: '10px',
+                letterSpacing: '0.2em',
+                background: 'rgba(201,169,78,0.2)',
+                color: '#c9a94e',
+                border: '2px solid rgba(201,169,78,0.6)',
+                cursor: 'pointer',
+                fontFamily: "'Noto Serif SC', serif",
+              }}
+            >
+              多人游戏
+            </button>
+          )}
         </div>
         
         <div className="text-center space-y-1">
